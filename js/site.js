@@ -13,63 +13,77 @@
     document.body.style.overflow = open ? 'hidden' : '';
   });
 
-  // lightbox with previous / next within one gallery
+  // lightbox: full-screen sliding carousel (prev | current | next on one rail)
   const lb = document.createElement('dialog');
   lb.className = 'lb';
-  lb.innerHTML = '<button type="button" class="x" aria-label="Zapri">×</button><button type="button" class="nav prev" aria-label="Prejšnja">←</button><img alt=""><p></p><button type="button" class="nav next" aria-label="Naslednja">→</button>';
+  lb.innerHTML = '<div class="lb-rail"><figure></figure><figure></figure><figure></figure></div>'
+    + '<button type="button" class="x" aria-label="Zapri">×</button>'
+    + '<button type="button" class="nav prev" aria-label="Prejšnja">←</button>'
+    + '<button type="button" class="nav next" aria-label="Naslednja">→</button><p></p>';
   document.body.append(lb);
-  const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
-  let group = [], at = 0, token = 0;
+  const rail = lb.querySelector('.lb-rail'), slots = [...rail.children], lbCap = lb.querySelector('p');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ease = 'cubic-bezier(.2,.7,.1,1)';
-  const anim = (el, frames, ms) => still ? Promise.resolve() : el.animate(frames, { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => {});
-  const preload = i => { const b = group[(i + group.length) % group.length]; if (b) new Image().src = b.dataset.zoom; };
-  const caption = () => {
-    const img = group[at].querySelector('img');
-    lbCap.textContent = img.alt;
+  let group = [], at = 0, busy = false;
+  const wrap = i => (i + group.length) % group.length;
+  const fill = (fig, i) => {
+    const b = group[wrap(i)], src = b.dataset.zoom;
+    let img = fig.firstElementChild;
+    if (!img) { img = document.createElement('img'); img.draggable = false; fig.append(img); }
+    if (img.getAttribute('src') !== src) img.src = src;
+    img.alt = b.querySelector('img').alt;
+  };
+  const render = () => {
+    fill(slots[0], at - 1); fill(slots[1], at); fill(slots[2], at + 1);
+    lbCap.textContent = group[at].querySelector('img').alt;
     const n = document.createElement('span'); n.textContent = `${at + 1} / ${group.length}`; lbCap.append(n);
-  };
-  // dir: -1 previous, 1 next, 0 first open
-  const show = async (i, dir = 0) => {
-    const mine = ++token;
-    at = (i + group.length) % group.length;
-    const b = group[at], next = new Image();
-    next.src = b.dataset.zoom;
-    if (dir) await Promise.all([
-      anim(lbImg, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 60}px) scale(.98)` }], 240),
-      anim(lbCap, [{ opacity: 1 }, { opacity: 0 }], 200)]);
-    await next.decode().catch(() => {});
-    if (mine !== token) return;               // a newer click took over
-    lbImg.src = next.src; lbImg.alt = b.querySelector('img').alt;
-    caption();
     lb.querySelectorAll('.nav').forEach(x => x.hidden = group.length < 2);
-    anim(lbImg, dir
-      ? [{ opacity: 0, transform: `translateX(${dir * 60}px) scale(.98)` }, { opacity: 1, transform: 'none' }]
-      : [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], dir ? 420 : 480);
-    anim(lbCap, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 420);
-    preload(at + 1); preload(at - 1);
   };
-  const close = async () => { await anim(lb, [{ opacity: 1 }, { opacity: 0 }], 220); lb.close(); lb.getAnimations().forEach(a => a.cancel()); };
+  const place = px => rail.style.transform = `translate3d(calc(-100vw + ${px}px),0,0)`;
+  // slide the rail one screen left (dir 1) or right (dir -1), then recentre it on the new photo
+  const go = async dir => {
+    if (busy || group.length < 2) return;
+    busy = true;
+    const from = new DOMMatrix(getComputedStyle(rail).transform).m41 + innerWidth;
+    if (!still) await rail.animate(
+      [{ transform: `translate3d(calc(-100vw + ${from}px),0,0)` }, { transform: `translate3d(${-100 - dir * 100}vw,0,0)` }],
+      { duration: 560, easing: 'cubic-bezier(.22,.8,.16,1)' }).finished.catch(() => {});
+    at = wrap(at + dir);
+    if (dir > 0) { const f = slots.shift(); rail.append(f); slots.push(f); }
+    else { const f = slots.pop(); rail.prepend(f); slots.unshift(f); }
+    place(0); render(); busy = false;
+  };
+  const open = i => {
+    at = i; place(0); render(); lb.showModal();
+    if (!still) lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+  };
+  const close = async () => {
+    if (!still) await lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in' }).finished.catch(() => {});
+    lb.close();
+  };
   lb.querySelector('.x').addEventListener('click', close);
-  lb.querySelector('.prev').addEventListener('click', () => show(at - 1, -1));
-  lb.querySelector('.next').addEventListener('click', () => show(at + 1, 1));
-  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  lb.querySelector('.prev').addEventListener('click', () => go(-1));
+  lb.querySelector('.next').addEventListener('click', () => go(1));
   lb.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1, -1); if (e.key === 'ArrowRight') show(at + 1, 1); });
-  // swipe on touch screens
-  let sx = null;
-  lb.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
-  lb.addEventListener('pointerup', e => {
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+  // drag / swipe: the photo follows the finger or mouse, release past a threshold to change
+  let sx = null, dx = 0, moved = false;
+  rail.addEventListener('pointerdown', e => { if (busy) return; sx = e.clientX; dx = 0; moved = false; rail.setPointerCapture(e.pointerId); rail.classList.add('drag'); });
+  rail.addEventListener('pointermove', e => { if (sx === null) return; dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; place(group.length < 2 ? dx / 4 : dx); });
+  const release = () => {
     if (sx === null) return;
-    const dx = e.clientX - sx; sx = null;
-    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-  });
+    sx = null; rail.classList.remove('drag');
+    if (Math.abs(dx) > Math.min(120, innerWidth * .18) && group.length > 1) return go(dx < 0 ? 1 : -1);
+    if (!moved) return close();             // a plain click on the dark area closes
+    if (still) return place(0);
+    const from = dx;
+    rail.animate([{ transform: `translate3d(calc(-100vw + ${from}px),0,0)` }, { transform: 'translate3d(-100vw,0,0)' }], { duration: 380, easing: 'cubic-bezier(.22,.8,.16,1)' });
+    place(0);
+  };
+  rail.addEventListener('pointerup', release);
+  rail.addEventListener('pointercancel', release);
   document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
     group = [...b.parentElement.querySelectorAll('[data-zoom]')];
-    lbImg.style.opacity = 0;
-    lb.showModal();
-    anim(lb, [{ opacity: 0 }, { opacity: 1 }], 260);
-    show(group.indexOf(b));
+    open(group.indexOf(b));
   }));
 
   // capability index: image follows the cursor
