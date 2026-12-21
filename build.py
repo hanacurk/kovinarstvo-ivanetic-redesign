@@ -7,6 +7,8 @@ from html import escape
 from math import cos, sin, pi
 
 ROOT = Path(__file__).parent
+import hashlib
+VER = {f: hashlib.md5((ROOT / f).read_bytes()).hexdigest()[:8] for f in ("css/site.css", "js/site.js")}
 PHONE, PHONE_HREF = "+386 7 306 78 05", "+38673067805"
 MAIL = "info@kovinarstvoivanetic.si"
 
@@ -416,7 +418,7 @@ def layout(fname, title, desc, main):
 <meta property="og:image" content="img/5-osno-rezkanje-rotor.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v={VER['css/site.css']}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -439,7 +441,7 @@ def layout(fname, title, desc, main):
   <p class="word" aria-hidden="true">Ivanetič</p>
   <div class="legal"><span>© 2026 KOVINARSTVO IVANETIČ d.o.o. · Koncept prenove spletne strani, ni uradna stran</span><a href="projekti.html">Sofinancirano iz Evropskega sklada za regionalni razvoj</a></div>
 </div></footer>
-<script src="js/site.js"></script>
+<script src="js/site.js?v={VER['js/site.js']}"></script>
 </body>
 </html>
 '''
