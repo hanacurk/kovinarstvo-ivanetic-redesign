@@ -39,22 +39,35 @@
     lb.querySelectorAll('.nav').forEach(x => x.hidden = group.length < 2);
   };
   const place = px => rail.style.transform = `translate3d(calc(-100vw + ${px}px),0,0)`;
-  // slide the rail one screen left (dir 1) or right (dir -1), then recentre it on the new photo
-  const go = async dir => {
+  const mark = () => slots.forEach((f, i) => f.classList.toggle('on', i === 1));
+  // slide one screen left (dir 1) or right (dir -1): the rail glides, the outgoing photo
+  // settles back and dims while the incoming one grows into place, the caption crossfades
+  const go = async (dir, dragged = false) => {
     if (busy || group.length < 2) return;
     busy = true;
+    const cur = slots[1].firstElementChild, nxt = slots[1 + dir].firstElementChild;
+    await nxt.decode().catch(() => {});      // never slide in a half-decoded photo
     const from = new DOMMatrix(getComputedStyle(rail).transform).m41 + innerWidth;
-    if (!still) await rail.animate(
-      [{ transform: `translate3d(calc(-100vw + ${from}px),0,0)` }, { transform: `translate3d(${-100 - dir * 100}vw,0,0)` }],
-      { duration: 560, easing: 'cubic-bezier(.22,.8,.16,1)' }).finished.catch(() => {});
+    const left = 1 - Math.min(Math.abs(from) / innerWidth, .9);
+    const t = { duration: Math.round((dragged ? 520 : 760) * left + 160), easing: dragged ? 'cubic-bezier(.16,.84,.3,1)' : 'cubic-bezier(.7,0,.2,1)' };
+    if (!still) {
+      lbCap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+      await Promise.all([
+        rail.animate([{ transform: `translate3d(calc(-100vw + ${from}px),0,0)` }, { transform: `translate3d(${-100 - dir * 100}vw,0,0)` }], t).finished,
+        cur.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.88)', opacity: .3 }], t).finished,
+        nxt.animate([{ transform: 'scale(.88)', opacity: .3 }, { transform: 'none', opacity: 1 }], t).finished,
+      ]).catch(() => {});
+    }
     at = wrap(at + dir);
     if (dir > 0) { const f = slots.shift(); rail.append(f); slots.push(f); }
     else { const f = slots.pop(); rail.prepend(f); slots.unshift(f); }
-    place(0); render(); busy = false;
+    place(0); mark(); render();
+    if (!still) { lbCap.getAnimations().forEach(x => x.cancel()); lbCap.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' }); }
+    busy = false;
   };
   const open = i => {
-    at = i; place(0); render(); lb.showModal();
-    if (!still) lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    at = i; place(0); mark(); render(); lb.showModal();
+    if (!still) { lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); slots[1].firstElementChild.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,.84,.3,1)' }); }
   };
   const close = async () => {
     if (!still) await lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in' }).finished.catch(() => {});
@@ -67,12 +80,12 @@
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
   // drag / swipe: the photo follows the finger or mouse, release past a threshold to change
   let sx = null, dx = 0, moved = false;
-  rail.addEventListener('pointerdown', e => { if (busy) return; sx = e.clientX; dx = 0; moved = false; rail.setPointerCapture(e.pointerId); rail.classList.add('drag'); });
+  rail.addEventListener('pointerdown', e => { if (busy || e.button > 0) return; sx = e.clientX; dx = 0; moved = false; rail.setPointerCapture(e.pointerId); rail.classList.add('drag'); });
   rail.addEventListener('pointermove', e => { if (sx === null) return; dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; place(group.length < 2 ? dx / 4 : dx); });
   const release = () => {
     if (sx === null) return;
     sx = null; rail.classList.remove('drag');
-    if (Math.abs(dx) > Math.min(120, innerWidth * .18) && group.length > 1) return go(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > Math.min(120, innerWidth * .18) && group.length > 1) return go(dx < 0 ? 1 : -1, true);
     if (!moved) return close();             // a plain click on the dark area closes
     if (still) return place(0);
     const from = dx;

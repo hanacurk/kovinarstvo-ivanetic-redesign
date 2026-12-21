@@ -234,7 +234,6 @@ h3{font-weight:500;letter-spacing:-.015em;font-size:clamp(20px,1.6vw,24px);line-
 .gal button:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 dialog.lb{border:0;padding:0;background:transparent;max-width:min(94vw,1200px);max-height:94vh;overflow:visible}
 dialog.lb::backdrop{background:rgba(8,9,10,.92);backdrop-filter:blur(6px)}
-dialog.lb img{max-height:84vh;width:auto;margin:auto}
 dialog.lb p{color:#fff;text-align:center;padding:14px;font-size:15px}
 dialog.lb .x{position:fixed;top:18px;right:18px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:26px;cursor:pointer}
 
@@ -431,3 +430,10 @@ dialog.lb p{position:fixed;left:0;right:0;bottom:24px;margin:0;padding:0 16px;co
 dialog.lb .x{z-index:2}dialog.lb .nav{z-index:2;transition:background .2s,border-color .2s}
 dialog.lb .nav:hover,dialog.lb .x:hover{background:#fff;color:var(--ink);border-color:#fff}
 @media(max-width:700px){dialog.lb .nav{display:none}dialog.lb figure{padding:64px 12px 72px}}
+
+/* lightbox v4: calmer photo size, neighbours wait small and dim */
+dialog.lb figure{padding:clamp(72px,9vh,110px) clamp(16px,9vw,160px) clamp(84px,11vh,120px)}
+dialog.lb figure img{max-width:min(80vw,1080px);max-height:70vh;width:auto;height:auto;margin:0;transform:scale(.88);opacity:.3;transform-origin:50% 50%;will-change:transform,opacity}
+dialog.lb figure.on img{transform:none;opacity:1}
+dialog.lb figure{min-height:0;min-width:0}
+@media(max-width:700px){dialog.lb figure img{max-width:calc(100vw - 24px);max-height:68vh}}
