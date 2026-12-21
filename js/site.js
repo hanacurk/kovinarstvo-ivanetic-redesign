@@ -19,23 +19,57 @@
   lb.innerHTML = '<button type="button" class="x" aria-label="Zapri">×</button><button type="button" class="nav prev" aria-label="Prejšnja">←</button><img alt=""><p></p><button type="button" class="nav next" aria-label="Naslednja">→</button>';
   document.body.append(lb);
   const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
-  let group = [], at = 0;
-  const show = i => {
-    at = (i + group.length) % group.length;
-    const b = group[at], img = b.querySelector('img');
-    lbImg.src = b.dataset.zoom; lbImg.alt = img.alt;
+  let group = [], at = 0, token = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = 'cubic-bezier(.2,.7,.1,1)';
+  const anim = (el, frames, ms) => still ? Promise.resolve() : el.animate(frames, { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+  const preload = i => { const b = group[(i + group.length) % group.length]; if (b) new Image().src = b.dataset.zoom; };
+  const caption = () => {
+    const img = group[at].querySelector('img');
     lbCap.textContent = img.alt;
     const n = document.createElement('span'); n.textContent = `${at + 1} / ${group.length}`; lbCap.append(n);
-    lb.querySelectorAll('.nav').forEach(x => x.hidden = group.length < 2);
   };
-  lb.querySelector('.x').addEventListener('click', () => lb.close());
-  lb.querySelector('.prev').addEventListener('click', () => show(at - 1));
-  lb.querySelector('.next').addEventListener('click', () => show(at + 1));
-  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
-  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+  // dir: -1 previous, 1 next, 0 first open
+  const show = async (i, dir = 0) => {
+    const mine = ++token;
+    at = (i + group.length) % group.length;
+    const b = group[at], next = new Image();
+    next.src = b.dataset.zoom;
+    if (dir) await Promise.all([
+      anim(lbImg, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 60}px) scale(.98)` }], 240),
+      anim(lbCap, [{ opacity: 1 }, { opacity: 0 }], 200)]);
+    await next.decode().catch(() => {});
+    if (mine !== token) return;               // a newer click took over
+    lbImg.src = next.src; lbImg.alt = b.querySelector('img').alt;
+    caption();
+    lb.querySelectorAll('.nav').forEach(x => x.hidden = group.length < 2);
+    anim(lbImg, dir
+      ? [{ opacity: 0, transform: `translateX(${dir * 60}px) scale(.98)` }, { opacity: 1, transform: 'none' }]
+      : [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], dir ? 420 : 480);
+    anim(lbCap, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 420);
+    preload(at + 1); preload(at - 1);
+  };
+  const close = async () => { await anim(lb, [{ opacity: 1 }, { opacity: 0 }], 220); lb.close(); lb.getAnimations().forEach(a => a.cancel()); };
+  lb.querySelector('.x').addEventListener('click', close);
+  lb.querySelector('.prev').addEventListener('click', () => show(at - 1, -1));
+  lb.querySelector('.next').addEventListener('click', () => show(at + 1, 1));
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  lb.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1, -1); if (e.key === 'ArrowRight') show(at + 1, 1); });
+  // swipe on touch screens
+  let sx = null;
+  lb.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
+  lb.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
   document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
     group = [...b.parentElement.querySelectorAll('[data-zoom]')];
-    show(group.indexOf(b)); lb.showModal();
+    lbImg.style.opacity = 0;
+    lb.showModal();
+    anim(lb, [{ opacity: 0 }, { opacity: 1 }], 260);
+    show(group.indexOf(b));
   }));
 
   // capability index: image follows the cursor
