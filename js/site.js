@@ -205,10 +205,28 @@
 
   // file field: show the chosen file name
   const file = document.getElementById('f-file');
-  if (file) file.addEventListener('change', () => {
-    const t = document.getElementById('f-file-name');
-    t.textContent = file.files.length ? file.files[0].name : 'Povlecite datoteko sem ali kliknite za izbiro';
-  });
+  if (file) {
+    const name = document.getElementById('f-file-name'), zone = file.closest('.drop');
+    const idle = name.textContent, types = file.accept.split(',');
+    file.addEventListener('change', () => { name.textContent = file.files.length ? file.files[0].name : idle; });
+    for (const t of ['dragenter', 'dragover']) zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add('over'); });
+    zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('over'); });
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('over');
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      if (!types.some(x => f.name.toLowerCase().endsWith(x))) {
+        file.value = '';
+        name.textContent = 'Ta vrsta datoteke ni podprta. Priložite PDF, DXF, DWG, STEP ali IGES.';
+        return;
+      }
+      const one = new DataTransfer();
+      one.items.add(f);
+      file.files = one.files;
+      name.textContent = f.name;
+    });
+  }
 
   // inquiry form: composes an e-mail until the production form endpoint is connected
   const form = document.getElementById('rfq');

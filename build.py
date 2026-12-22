@@ -132,7 +132,7 @@ def phero(crumb, title, lead, pic=None, cap=None, pos="50% 50%"):
            f'<figcaption>{cap}</figcaption></div></figure>') if pic else ""
     return f'''<section class="phero"><div class="wrap">
   <p class="crumb"><a href="index.html">Domov</a> &nbsp;/&nbsp; {crumb}</p>
-  <h1 class="d1 reveal">{title}</h1><p class="lead reveal d2">{lead}</p></div></section>{fig}'''
+  <h1 class="d1 reveal">{title}</h1><p class="lead reveal w2">{lead}</p></div></section>{fig}'''
 
 # --- drawings -------------------------------------------------------------
 def hero_photo():
@@ -206,10 +206,10 @@ def home():
   <div class="copy">
     <div>
       <h1 class="d1 reveal">Strojni deli<br>po vaši risbi.</h1>
-      <p class="lead reveal d2">Struženje, 3- in 5-osno rezkanje, brušenje in žična erozija pod eno streho. Od prvega prototipa do serije, iz Omote pri Semiču.</p>
-      <div class="btns reveal d3"><a class="btn red" href="kontakt.html#povprasevanje">Pošljite risbo {ARROW}</a><a class="btn ghost" href="storitve.html">Zmogljivosti</a></div>
+      <p class="lead reveal w2">Struženje, 3- in 5-osno rezkanje, brušenje in žična erozija pod eno streho. Od prvega prototipa do serije, iz Omote pri Semiču.</p>
+      <div class="btns reveal w3"><a class="btn red" href="kontakt.html#povprasevanje">Pošljite risbo {ARROW}</a><a class="btn ghost" href="storitve.html">Zmogljivosti</a></div>
     </div>
-    <div class="facts reveal d4">
+    <div class="facts reveal w4">
       <div><small>Tradicija</small><b>20+ let</b></div>
       <div><small>Struženje</small><b class="num">Ø 750 mm</b></div>
       <div><small>Rezkanje</small><b>5 osi</b></div>
@@ -318,7 +318,7 @@ def quality():
 {phero("Kakovost", "Kakovost, preverjena med izdelavo.", "Kakovost izdelkov preverjamo že med obdelavo, ne šele na koncu. Na zahtevo stranke priložimo merilni protokol.", "okroglo-brusenje", "Okroglo brušen strojni del", "50% 45%")}
 <section class="sec white"><div class="wrap">
   {head("Kako zagotavljamo kakovost", "Natančnost v vsaki fazi.")}
-  <div class="vals" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="vals three">
     <div><b>Kontrola</b><p>Sprotno spremljanje dimenzij in obdelave na stroju in po vsaki operaciji.</p></div>
     <div><b>Dokumentacija</b><p>Preglednost postopkov in dokumentacije za vsako naročilo.</p></div>
     <div><b>Izboljševanje</b><p>Nadgrajevanje znanja, opreme in proizvodnih procesov.</p></div>
@@ -372,7 +372,7 @@ def contact():
 <section class="dark chero"><div class="wrap">
   <p class="crumb" style="font-size:14px;color:var(--on-2);margin-bottom:clamp(24px,4vw,56px)"><a href="index.html">Domov</a> &nbsp;/&nbsp; Kontakt</p>
   <h1 class="big reveal">Pošljite<br>risbo.</h1>
-  <div class="direct reveal d2">
+  <div class="direct reveal w2">
     <div><small>Pisarna</small><a href="tel:{PHONE_HREF}">{PHONE}</a></div>
     <div><small>E-pošta</small><a href="mailto:{MAIL}">{MAIL}</a></div>
     <div><small>Naslov</small><a href="https://maps.google.com/?q=Omota+8,+8333+Semi%C4%8D" target="_blank" rel="noopener">Omota 8, 8333 Semič</a></div>
