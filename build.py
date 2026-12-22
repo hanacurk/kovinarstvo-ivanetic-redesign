@@ -11,6 +11,7 @@ import hashlib
 VER = {f: hashlib.md5((ROOT / f).read_bytes()).hexdigest()[:8] for f in ("css/site.css", "js/site.js")}
 PHONE, PHONE_HREF = "+386 7 306 78 05", "+38673067805"
 MAIL = "info@kovinarstvoivanetic.si"
+SITE = "https://hanacurk.github.io/kovinarstvo-ivanetic-redesign/"  # change at launch: link previews need full addresses
 
 NAV = [("index.html", "Domov"), ("storitve.html", "Storitve"), ("o-podjetju.html", "O podjetju"),
        ("kakovost.html", "Kakovost"), ("projekti.html", "EU projekti"), ("kontakt.html", "Kontakt")]
@@ -45,7 +46,7 @@ SERVICES = [
      "Izdelujemo rezkane strojne dele po naročnikovih risbah. S 3- in 5-osno obdelavo obdelujemo ravne površine, izvrtine, utore ter zahtevnejše oblike z več strani.",
      "Nosilci, ohišja, pritrdilne plošče in drugi strojni elementi.",
      [("3-osni CNC FEELER", "600 × 1.300 mm"), ("5-osni CNC HERMLE C400", "Ø 700 × 600 mm")],
-     ["rezkana-prirobnica", "4-osno-rezkanje"]),
+     ["3-osno-rezkanje", "4-osno-rezkanje"]),
     ("brusenje", "grind", "Okroglo brušenje", "Končna obdelava valjastih površin na zahtevane mere.", "Ø 140 × 600 mm", "Ø 140",
      "Z okroglim brušenjem izvajamo končno obdelavo valjastih površin za doseganje zahtevanih dimenzij in kakovosti površine.",
      "Brušenje gredi, čepov in naležnih površin strojnih delov.",
@@ -113,7 +114,7 @@ def machine_bars(note=True):
     return f'<div class="bars">{rows}</div>{nb}'
 
 def capability_index():
-    pics = {s[0]: s[9][0] for s in SERVICES if s[9]}
+    pics = {s[0]: s[9][0] for s in SERVICES if s[9]} | {"rezkanje": "rezkana-prirobnica"}
     return '<div class="idx">' + "".join(
         f'<a href="storitve.html#{sid}"{f" data-img=\"{im(pics[sid])}\"" if sid in pics else ""}>'
         f'<h3>{name}</h3><p>{short}</p><span class="spec">{spec}</span><span class="arr">{ARROW}</span></a>'
@@ -275,12 +276,12 @@ def services():
             media = f'<div class="plate">{ico(ic)}<div><p class="k">{plate}</p><small>{name}</small></div></div>'
         blocks.append(f'<article class="sd" id="{sid}"><div class="body"><h2>{name}</h2><p class="lead">{text}</p>{use_html}{dl}</div>{media}</article>')
     return f'''
-{phero("Storitve", "Celovita obdelava kovin in plastike.", "Devet postopkov, en dobavitelj. Posamezni kosi, prototipi in serije iz kovin, aluminija in plastike, dvo- in tridimenzionalno.", "rezkana-prirobnica", "Rezkana prirobnica z izvrtinami", "50% 60%")}
+{phero("Storitve", "Celovita obdelava kovin in plastike.", "Devet postopkov, en dobavitelj. Posamezni kosi, prototipi in serije iz kovin, aluminija in plastike, dvo- in tridimenzionalno.", "valj-s-spiralnimi-utori", "Valj s spiralnimi utori", "50% 50%")}
 <section class="sec" style="padding-top:clamp(56px,7vw,112px)"><div class="wrap svc-layout">
   <nav class="svc-nav" aria-label="Storitve">{nav}</nav>
   <div>{"".join(blocks)}</div>
 </div></section>
-<section class="sec dark"><div class="wrap">{head("Strojni park", "Delovna območja, v merilu.")}{machine_bars()}</div></section>
+<section class="sec dark" id="strojni-park"><div class="wrap">{head("Strojni park", "Delovna območja, v merilu.")}{machine_bars()}</div></section>
 <section class="sec" id="galerija"><div class="wrap">{head("Galerija", "Izdelki in obdelava.")}{gallery(GALLERY)}</div></section>
 {cta()}'''
 
@@ -306,10 +307,10 @@ def about():
   <div class="b"><span class="label">Naše stranke</span><h2 class="d3">Tehnološko zahtevni izdelki in kratki dobavni roki.</h2>
   <p class="lead muted">Naše stranke prihajajo s specializiranih tehničnih področij, med drugim iz avtomobilske industrije in robotike.</p>
   <p>Dolgoletne izkušnje, usposobljen kader, natančnost in prilagodljivost v logistiki so temelj dolgoročnega sodelovanja. Naš cilj je nuditi kakovostne storitve, pridobivati nove stranke in nadgrajevati znanje.</p>
-  <p>Nudimo stružne in rezkalne dele iz kovin, aluminija in plastike. Ponudba obsega tudi brušenje, varjenje, krivljenje in kaljenje. Kontrolo izdelka izvajamo že pri sami izdelavi.</p></div>
+  <p>Nudimo stružene in rezkane dele iz kovin, aluminija in plastike. Ponudba obsega tudi brušenje, varjenje, krivljenje in kaljenje. Kontrolo izdelka izvajamo že pri sami izdelavi.</p>
+  <p><a class="link" href="storitve.html#strojni-park">Oglejte si strojni park {ARROW}</a></p></div>
 </div></section>
-<section class="sec dark"><div class="wrap">{head("Strojni park", "Oprema, s katero delamo.", ("storitve.html", "Vse storitve"))}{machine_bars()}</div></section>
-<section class="sec"><div class="wrap">{head("Iz delavnice", "Utrinki iz proizvodnje.")}{gallery([("hermle-c400", "HERMLE C400 v delavnici", "Strojni park"), ("5-osno-rezkanje-element", "Ročica med 5-osnim rezkanjem", "Rezkanje"), ("strojna-elementa", "Strojna elementa po naročilu", "Končni deli")])}</div></section>
+<section class="sec white"><div class="wrap">{head("Iz delavnice", "Utrinki iz proizvodnje.")}{gallery([("hermle-c400", "HERMLE C400 v delavnici", "Strojni park"), ("5-osno-rezkanje-element", "Ročica med 5-osnim rezkanjem", "Rezkanje"), ("strojna-elementa", "Strojna elementa po naročilu", "Končni deli")])}</div></section>
 {cta()}'''
 
 
@@ -363,7 +364,7 @@ def projects():
 
 
 def contact():
-    procs = "".join(f"<option>{s[2]}</option>" for s in SERVICES) + "<option>Kombinacija postopkov</option>"
+    procs = '<option value="">Izberite</option>' + "".join(f"<option>{s[2]}</option>" for s in SERVICES) + "<option>Kombinacija postopkov</option>"
     people = [("Milan Ivanetič", "Direktor", "+386 31 415 391"), ("Uroš Ivanetič", "Vodja proizvodnje", "+386 40 883 126"),
               ("Pisarna", "Stacionarni telefon", "+386 7 306 78 05"), ("Pisarna", "Mobilni telefon", "+386 40 133 891")]
     ppl = "".join(f'<div><span><b>{n}</b><span>{r}</span></span><a href="tel:{t.replace(" ", "")}">{t}</a></div>' for n, r, t in people)
@@ -436,7 +437,10 @@ def layout(fname, title, desc, main):
 <meta name="theme-color" content="#0b0c0d">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}">
-<meta property="og:image" content="img/5-osno-rezkanje-rotor.webp">
+<meta property="og:url" content="{SITE}{'' if fname == 'index.html' else fname}"><meta property="og:locale" content="sl_SI">
+<meta property="og:image" content="{SITE}img/predogled.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rotor med 5-osnim CNC rezkanjem"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={VER['css/site.css']}">
@@ -448,7 +452,6 @@ def layout(fname, title, desc, main):
   <nav aria-label="Glavni meni">{nav}</nav>
   <a class="tel" href="tel:{PHONE_HREF}">{PHONE}</a>
   <a class="btn red" href="kontakt.html#povprasevanje">Pošljite risbo</a>
-  <div class="lang" aria-label="Jezik"><a href="#" aria-current="true">SL</a><a href="#">EN</a><a href="#">DE</a></div>
   <button class="burger" type="button" aria-label="Meni" aria-expanded="false"><i></i><i></i></button>
 </div></header>
 <main>{main}</main>
