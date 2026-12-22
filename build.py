@@ -166,8 +166,8 @@ def drawing():
   <text x="368" y="239">130</text>
   <path class="d" d="M108 268L60 220H30"/><text x="30" y="214">Ø92 H7</text>
   <path class="d" d="M304 156L340 120H370"/><text x="336" y="114">Ø38</text>
-  <rect x="240" y="462" width="148" height="28" fill="none" stroke="#0b0c0d" stroke-width=".6"/>
-  <text class="t" x="248" y="480">Shematski prikaz · M 1:2</text>
+  <rect x="12" y="462" width="148" height="28" fill="none" stroke="#0b0c0d" stroke-width=".6"/>
+  <text class="t" x="20" y="480">Shematski prikaz · M 1:2</text>
 </svg>'''
 
 # red notes on the traced photos, in the 864 x 1080 space of the image files

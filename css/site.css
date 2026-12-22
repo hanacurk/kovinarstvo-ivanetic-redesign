@@ -444,7 +444,7 @@ dialog.lb figure{min-height:0;min-width:0}
 .note path{fill:none;stroke:var(--red);stroke-width:2.4}
 .note .ax{stroke-dasharray:34 8 6 8;stroke-width:1.8}
 .note circle{fill:var(--red)}
-.note text{font:500 34px var(--text);fill:var(--red)}
+.note text{font:600 34px var(--text);fill:var(--red);stroke:var(--paper);stroke-width:14px;stroke-linejoin:round;paint-order:stroke}
 .case .ring{position:absolute;left:var(--x);top:var(--y);width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--red);pointer-events:none;opacity:0}
 .case .live .ring{opacity:1}
 .case .ring::before,.case .ring::after{content:"";position:absolute;background:var(--red)}
