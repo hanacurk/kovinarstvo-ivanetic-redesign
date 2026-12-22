@@ -456,3 +456,6 @@ dialog.lb figure{min-height:0;min-width:0}
 
 /* machine lines wait until their row is on screen */
 .bar.wait .track b{animation:none;transform:scaleX(0)}
+
+/* phone rail lines up with the page margin */
+.case{scroll-padding-inline:var(--pad)}
