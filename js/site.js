@@ -120,6 +120,79 @@
     });
   }
 
+  // machine park: each line draws when its row scrolls into view
+  if (!still && 'IntersectionObserver' in window) {
+    const bars = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.remove('wait'); bars.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -18% 0px' });
+    document.querySelectorAll('.bar').forEach(b => { b.classList.add('wait'); bars.observe(b); });
+  }
+
+  // drawing lens: follows the cursor over a frame; a click or tap opens the whole frame
+  const lenses = [...document.querySelectorAll('.case .frame')].map(frame => {
+    const btn = frame.querySelector('.flip'), tag = btn.querySelector('span');
+    const names = tag.textContent === 'Risba' ? ['Risba', 'Fotografija'] : ['Izdelek', 'Risba'];
+    const now = { x: 0, y: 0, r: 0 }, to = { x: 0, y: 0, r: 0 };
+    let raf = 0, full = false, inside = false, timer = 0;
+    const size = () => frame.clientWidth * .36;
+    const paint = () => {
+      for (const k of ['x', 'y', 'r']) frame.style.setProperty('--' + k, now[k].toFixed(1) + 'px');
+      frame.classList.toggle('live', now.r > 1);
+    };
+    const step = () => {
+      let rest = 0;
+      for (const k of ['x', 'y', 'r']) {
+        const d = to[k] - now[k];
+        now[k] += d * (still ? 1 : k === 'r' ? .11 : .2);
+        rest += Math.abs(d);
+      }
+      if (rest < .5) Object.assign(now, to);
+      paint();
+      raf = rest < .5 ? 0 : requestAnimationFrame(step);
+    };
+    const run = () => { if (!raf) raf = requestAnimationFrame(step); };
+    const aim = e => {
+      const b = frame.getBoundingClientRect();
+      to.x = e.clientX - b.left; to.y = e.clientY - b.top;
+      if (now.r < 1) { now.x = to.x; now.y = to.y; }
+    };
+    const rest = () => { to.r = full ? Math.hypot(frame.clientWidth, frame.clientHeight) : inside ? size() : 0; run(); };
+    frame.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearInterval(timer); inside = true; aim(e); rest(); });
+    frame.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aim(e); run(); });
+    frame.addEventListener('pointerleave', () => { inside = false; rest(); });
+    btn.addEventListener('click', e => {
+      clearInterval(timer);
+      if (e.detail) aim(e); else { to.x = frame.clientWidth / 2; to.y = frame.clientHeight / 2; if (now.r < 1) Object.assign(now, { x: to.x, y: to.y }); }
+      full = !full;
+      btn.setAttribute('aria-pressed', full);
+      tag.textContent = names[+full];
+      rest();
+    });
+    // one pass across the frame, so visitors see that there is something underneath
+    const sweep = () => {
+      if (inside || full) return;
+      const w = frame.clientWidth, h = frame.clientHeight, t0 = performance.now(), ms = 1900;
+      now.x = to.x = w * .15; now.y = to.y = h * .62;
+      timer = setInterval(() => {
+        const p = Math.min((performance.now() - t0) / ms, 1);
+        to.x = w * (.15 + .7 * p); to.y = h * (.62 - .28 * p);
+        to.r = p < .72 ? size() * .8 : 0;
+        run();
+        if (p === 1) clearInterval(timer);
+      }, 16);
+    };
+    return { frame, sweep };
+  });
+  if (lenses.length && !still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const i = lenses.findIndex(l => l.frame === e.target);
+      setTimeout(lenses[i].sweep, 250 + i * 260);
+    }), { threshold: .55 });
+    lenses.forEach(l => io.observe(l.frame));
+  }
+
   // services page: highlight the section in view
   const navLinks = document.querySelectorAll('.svc-nav a');
   if (navLinks.length && 'IntersectionObserver' in window) {

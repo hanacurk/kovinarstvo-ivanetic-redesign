@@ -170,13 +170,34 @@ def drawing():
   <text class="t" x="248" y="480">Shematski prikaz · M 1:2</text>
 </svg>'''
 
+# red notes on the traced photos, in the 864 x 1080 space of the image files
+def note(marks, labels):
+    out = "".join(f'<path class="ax" d="M{x-w} {y}H{x+w}M{x} {y-h}V{y+h}"/>' for x, y, w, h in marks)
+    for x, y, tx, ty, text, end in labels:
+        lx = tx + 190 if end else tx - 190
+        out += (f'<circle cx="{x}" cy="{y}" r="7"/><path d="M{x} {y}L{tx} {ty}H{lx}"/>'
+                f'<text x="{lx}" y="{ty-14}" text-anchor="{"end" if end else "start"}">{text}</text>')
+    return f'<svg class="note" viewBox="0 0 864 1080">{out}</svg>'
+
+def lens(base, alt, first="Risba"):
+    return (f'{base}<div class="alt" aria-hidden="true">{alt}</div><i class="ring" aria-hidden="true"></i>'
+            f'<button type="button" class="flip" aria-pressed="false" aria-label="Pokaži: {first.lower()}"><span>{first}</span></button>')
+
+def traced(n, alt, marks, labels):
+    return lens(f'<img src="img/faza-{n}.webp" alt="{alt}" width="864" height="1080" loading="lazy">',
+                f'<img src="img/risba-{n}.webp" alt="" width="864" height="1080" loading="lazy">' + note(marks, labels))
+
 # ---------------- pages ----------------
 def home():
     steps = [
-        ("Risba", "Pregled risbe", "Preverimo mere, tolerance, material in način vpetja ter predlagamo postopek.", drawing()),
-        ("Priprava", "Program in vpetje", "CAM program, izbira orodij in vpenjalne priprave za 5-osni center.", f'<img src="{im("hermle-c400")}" alt="Obdelovalni center HERMLE C400 v delavnici" loading="lazy" style="object-position:30% 50%">'),
-        ("Obdelava", "5-osno rezkanje", "Zahtevna geometrija z več strani v enem vpetju, s sprotno kontrolo mer.", f'<img src="{im("obdelava-v-cnc-centru")}" alt="Ročica med 5-osnim rezkanjem" loading="lazy" style="object-position:40% 50%">'),
-        ("Kontrola", "Končni del", "Končna kontrola in, na zahtevo, merilni protokol ob dobavi.", f'<img src="{im("strojna-elementa")}" alt="Končana strojna elementa" loading="lazy">'),
+        ("Risba", "Pregled risbe", "Preverimo mere, tolerance, material in način vpetja ter predlagamo postopek.",
+         lens(drawing(), '<img src="img/del-1.webp" alt="" width="864" height="1080" loading="lazy">', "Izdelek")),
+        ("Priprava", "Program in vpetje", "CAM program, izbira orodij in vpenjalne priprave za 5-osni center.", traced(2, "Obdelovalni center HERMLE C400 v delavnici", [(604, 500, 150, 130)],
+                [(505, 420, 420, 250, "Krmilnik", False), (330, 560, 260, 700, "Delovni prostor", False)])),
+        ("Obdelava", "5-osno rezkanje", "Zahtevna geometrija z več strani v enem vpetju, s sprotno kontrolo mer.", traced(3, "Ročica med 5-osnim rezkanjem", [(516, 200, 60, 210), (308, 420, 120, 90)],
+                [(526, 235, 620, 150, "Rezkar", True), (640, 580, 610, 400, "Obdelovanec", True), (330, 740, 260, 900, "Vpetje", False)])),
+        ("Kontrola", "Končni del", "Končna kontrola in, na zahtevo, merilni protokol ob dobavi.", traced(4, "Končana strojna elementa", [(262, 325, 200, 170), (595, 665, 150, 90)],
+                [(400, 250, 540, 130, "Izvrtina", True), (595, 695, 560, 880, "Obdelan rob", True)])),
     ]
     case = "".join(f'<article><div class="frame">{media}</div><div class="stage"><b>{stage}</b><span>{i+1} / 4</span></div>'
                    f'<div><h3>{t}</h3><p>{d}</p></div></article>' for i, (stage, t, d, media) in enumerate(steps))

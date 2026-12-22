@@ -156,8 +156,7 @@ h3{font-weight:500;letter-spacing:-.015em;font-size:clamp(20px,1.6vw,24px);line-
 .case{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,24px);position:relative}
 .case article{display:flex;flex-direction:column;gap:18px}
 .case .frame{position:relative;aspect-ratio:4/5;overflow:hidden;background:#dcdcd8}
-.case .frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-.case article:hover .frame img{transform:scale(1.04)}
+.case .frame img{display:block;width:100%;height:100%;object-fit:cover}
 .case .frame svg{width:100%;height:100%}
 .case .stage{display:flex;justify-content:space-between;font-size:14px;color:var(--grey);border-top:1px solid var(--ink);padding-top:12px}
 .case .stage b{color:var(--ink);font-weight:600}
@@ -437,3 +436,23 @@ dialog.lb figure img{max-width:min(80vw,1080px);max-height:70vh;width:auto;heigh
 dialog.lb figure.on img{transform:none;opacity:1}
 dialog.lb figure{min-height:0;min-width:0}
 @media(max-width:700px){dialog.lb figure img{max-width:calc(100vw - 24px);max-height:68vh}}
+
+/* ---------- drawing lens: a round window between photo and drawing ---------- */
+.case .frame{--x:50%;--y:50%;--r:0px;cursor:crosshair}
+.case .alt{position:absolute;inset:0;background:var(--paper,#f3f3f1);clip-path:circle(var(--r) at var(--x) var(--y))}
+.case .alt .note{position:absolute;inset:0}
+.note path{fill:none;stroke:var(--red);stroke-width:2.4}
+.note .ax{stroke-dasharray:34 8 6 8;stroke-width:1.8}
+.note circle{fill:var(--red)}
+.note text{font:500 34px var(--text);fill:var(--red)}
+.case .ring{position:absolute;left:var(--x);top:var(--y);width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--red);pointer-events:none;opacity:0}
+.case .live .ring{opacity:1}
+.case .ring::before,.case .ring::after{content:"";position:absolute;background:var(--red)}
+.case .ring::before{left:-9px;right:-9px;top:50%;height:1px;-webkit-mask:linear-gradient(90deg,#000 18px,#0000 0 calc(100% - 18px),#000 0);mask:linear-gradient(90deg,#000 18px,#0000 0 calc(100% - 18px),#000 0)}
+.case .ring::after{top:-9px;bottom:-9px;left:50%;width:1px;-webkit-mask:linear-gradient(#000 18px,#0000 0 calc(100% - 18px),#000 0);mask:linear-gradient(#000 18px,#0000 0 calc(100% - 18px),#000 0)}
+.case .flip{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:inherit;-webkit-tap-highlight-color:transparent}
+.case .flip span{position:absolute;right:12px;bottom:12px;padding:8px 12px;background:var(--ink);color:#fff;font:500 13px/1 var(--text)}
+.case .flip:focus-visible{outline:2px solid var(--red);outline-offset:-4px}
+
+/* machine lines wait until their row is on screen */
+.bar.wait .track b{animation:none;transform:scaleX(0)}
